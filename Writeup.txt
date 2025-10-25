@@ -1,0 +1,33 @@
+
+Deploy the springboot application on EC2 using Docker 
+sudo -i
+yum install git -y
+git –version
+git clone https://github.com/nicks204/spring-boot-websocket-chat-demo.git
+cd spring-boot-websocket-chat-demo/	
+
+Install JDK on EC2
+sudo dnf install java-17-amazon-corretto -y
+
+Install maven on ec2
+sudo wget https://repos.fedorapeople.org/repos/dchen/apache-maven/epel-apache-maven.repo -O /etc/yum.repos.d/epel-apache-maven.repo
+sudo sed -i s/\$releasever/6/g /etc/yum.repos.d/epel-apache-maven.repo
+yum install -y apache-maven
+mvn -v
+
+Install docker on EC2
+sudo yum install docker -y
+sudo systemctl start docker
+
+Package the springboot app
+mvn clean package
+
+Create the docker image from Dockerfile present in the Repo
+docker build -t nicks204/chatapplicationimage:v1 .
+docker images
+
+Deploy the container
+docker run -d --name chatappcontainer -p 8088:8080 nicks204/chatapplicationimage:v1
+docker ps -a
+http://44.204.1.176:8088/
+
